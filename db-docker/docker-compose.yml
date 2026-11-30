@@ -1,0 +1,14 @@
+name: k21_db
+services:
+  mysql_db:
+    image: mysql
+    restart: on-failure
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+    ports:
+      - 3307:3306
+    volumes:
+      - mysql_db_data:/var/lib/mysql
+
+volumes:
+  mysql_db_data:
