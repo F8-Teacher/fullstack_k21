@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { userService } from "../services/user.service.js";
 import { UserQuery } from "../types/user.type.js";
-
+import safeStringify from "safe-stable-stringify";
 export const userController = {
     async findAll(req: Request, res: Response) {
         const [data, total] = await userService.findAll(req.query as unknown as UserQuery);
@@ -54,6 +54,28 @@ export const userController = {
             message: "Delete user success",
             data
         });
+    },
+
+    async getCourses(req: Request, res: Response) {
+        const { id } = req.params;
+        const data = await userService.getCoures(+id!);
+        return res.header('Content-Type', 'application/json').send(safeStringify(data));
+    },
+
+    async addCourses(req: Request, res: Response) {
+        const { id } = req.params;
+        const data = await userService.addCourses(req.body, +id!)
+        return res.json({
+            data
+        })
+    },
+
+    async updateCourses(req: Request, res: Response) {
+        const { id } = req.params;
+        const data = await userService.updateCourses(req.body, +id!)
+        return res.json({
+            data
+        })
     }
 }
 

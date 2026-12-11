@@ -22,7 +22,7 @@ export const userService = {
                         }
                     },
                     {
-                        dienthoai: {
+                        phone: {
                             phone: {
                                 contains: q
                             }
@@ -32,10 +32,10 @@ export const userService = {
             }),
             ...(status && {
                 status: status.toUpperCase() as UserStatus
-            })
+            }),
         }
 
-        return Promise.all([
+        const [data, count] = await Promise.all([
             prisma.user.findMany({
                 orderBy: {
                     createdAt: 'desc'
@@ -44,85 +44,28 @@ export const userService = {
                 take: +limit,
                 skip: (page - 1) * limit,
                 include: {
-                    dienthoai: true
-                }
+                    phone: true,
+                },
+
             }),
             prisma.user.count({
                 where
             })
-        ])
+        ]);
 
-        // return prisma.user.findMany({
-        //     // select: {
-        //     //     name: true,
-        //     //     email: true,
-        //     //     status: true
-        //     // }
-        //     // omit: {
-        //     //     status: true
-        //     // }
-        //     // orderBy: [
-        //     //     {
-        //     //         name: 'asc'
-        //     //     },
-        //     //     {
-        //     //         id: 'asc'
-        //     //     }
-        //     // ]
-        //     // take: 2, //limit
-        //     // skip: 1 //offset
-        //     where: {
-        //         // name: {
-        //         //     // gt: 2 //> 
-        //         //     // lt: 5 //<
-        //         //     // lte: 2 // <=
-        //         //     // gte: 2 // >=
-        //         //     // equals: 2
-        //         //     // contains: 'ung' //like '%tu-khoa%'
-        //         //     // startsWith: 'a'
-        //         //     // endsWith: 'a'
-        //         // }
-        //         // id: {
-        //         //     gt: 4,
-        //         //     lt: 6
-        //         // }
-        //         // OR: [
-        //         //     {
-        //         //         name: {
-        //         //             contains: 'ung'
-        //         //         }
-        //         //     },
-        //         //     {
-        //         //         email: {
-        //         //             contains: 'ung'
-        //         //         }
-        //         //     }
-        //         // ],
-        //         // status: 'INACTIVE'
-        //         // id: {
-        //         //     not: 4
-        //         // }
-        //         // id: {
-        //         //     not: {
-        //         //         in: [2, 5]
-        //         //     }
+        return [data, count];
 
-        //         // }
-        //         // phone: {
-        //         //     not: null
-        //         // }
-        //         // id: {
-        //         //     gt: 4,
-        //         //     lt: 6
-        //         // }
-        //     }
-        // });
     },
+
+    //Tìm users có tiêu đề bài viết chứa từ "f8"
 
     async find(id: number) {
         const user = await prisma.user.findUnique({
             where: {
                 id
+            },
+            include: {
+                phone: true
             }
         });
         if (!user) {
@@ -131,19 +74,38 @@ export const userService = {
         return user;
     },
 
-    create(body: User) {
+    create({ phone, ...userData }: User & { phone: string }) {
         return prisma.user.create({
             data: {
-                name: body.name,
-                email: body.email,
+                ...userData,
+                phone: {
+                    create: {
+                        phone
+                    }
+                }
             }
         })
     },
 
-    update(id: number, body: User) {
+    update(id: number, { phone, ...userData }: User & { phone: string }) {
         return prisma.user.update({
             where: { id },
-            data: body
+            data: {
+                ...userData,
+                phone: {
+                    upsert: {
+                        where: {
+                            userId: id
+                        },
+                        update: {
+                            phone
+                        },
+                        create: {
+                            phone
+                        }
+                    }
+                }
+            }
         })
     },
 
@@ -159,12 +121,136 @@ export const userService = {
     },
 
     delete(id: number) {
-        return prisma.user.delete({
-            where: {
-                id
-            }
+        return prisma.$transaction([
+            prisma.phone.delete({
+                where: {
+                    userId: id
+                }
+            }),
+            prisma.user.delete({
+                where: {
+                    id
+                }
+            })
+        ])
+    },
+
+    addCourses(courseIds: number[], userId: number) {
+        // console.log(courseIds);
+        // console.log(userId);
+        return prisma.userCourse.createMany({
+            data: courseIds.map((val) => ({ courseId: val, userId }))
         })
+    },
+
+    async updateCourses(courseIds: number[] = [], userId: number) {
+        //Bản chất là ghi đè
+        //- Trùng -> bỏ qua
+        //- Body có, db không có -> insert
+        //- Body không có, db có -> xóa trên DB
+        //Giải pháp:  So sánh mảng theo chiều
+        // - Chiều 1: Từ body so với DB -> Tìm ra id cần thêm
+        // - Chiều 2: Từ DB so với body -> tìm ra id trên db cần xóa
+        //Lưu ý: Phải bọc transaction
+
+        const courseOnDb = await prisma.userCourse.findMany({
+            where: {
+                userId
+            }
+        });
+
+        //1. So sánh body với db
+        const onCourseCreate = courseIds.filter((courseId) => !courseOnDb.find(val => val.courseId === courseId));
+
+        //2. So sánh db với body
+        const onCourseDelete = courseOnDb.filter((val) => !courseIds.includes(val.courseId));
+
+        await prisma.$transaction([
+            //Thêm db
+            prisma.userCourse.createMany({
+                data: onCourseCreate.map(val => ({ courseId: val, userId }))
+            }),
+
+            // //Xóa db
+            prisma.userCourse.deleteMany({
+                where: {
+                    id: {
+                        in: onCourseDelete.map(val => val.id)
+                    }
+                }
+            })
+        ]);
+    },
+
+    async getCoures(userId: number) {
+        // const data = await prisma.userCourse.findMany({
+        //     where: {
+        //         userId,
+        //         // course: {
+        //         //     name: {
+        //         //         contains: `end`
+        //         //     }
+        //         // }
+        //     },
+        //     include: {
+        //         course: true,
+        //     }
+        // });
+        // return data.map(val => val.course);
+        // return prisma.userCourse.groupBy({
+        //     by: ['userId'],
+        //     _count: true,
+        //     having: {
+        //         courseId: {
+        //             _count: {
+        //                 gt: 2
+        //             }
+        //         }
+        //     }
+        // })
+        const value = 2;
+        const result = await prisma.$queryRaw`
+        SELECT 
+            COUNT(*) as courseCount,
+            userId
+        FROM users_courses
+        GROUP BY userId
+        HAVING COUNT(*) > ${value}
+        `;
+
+        return result;
+
     }
 }
 
 //raw data
+//count(courseId)
+//FROM table -> where (Lọc bớt) -> group (nhóm) -> having (lọc theo nhóm)
+
+//Es6 -> Template Literal
+
+// const sayHi = (a, ...b) => {
+//     console.log(a);
+//     console.log(b);
+// }
+
+// const id = 1;
+
+// sayHi`SELECT 
+//             COUNT(*) as courseCount,
+//             userId
+//         FROM users_courses
+//         GROUP BY userId
+//         HAVING COUNT(*) > ${id}`;
+
+/*
+Body: 
+[
+    {id: 1, quantity: 2},
+    {id: 2, quantity: 3}
+]
+
+Table orders
+
+--> Batch Update
+*/

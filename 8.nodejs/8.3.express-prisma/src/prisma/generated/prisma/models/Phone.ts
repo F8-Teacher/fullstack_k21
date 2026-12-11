@@ -235,15 +235,15 @@ export type PhoneOrderByWithRelationInput = {
 
 export type PhoneWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  phone?: string
   userId?: number
   AND?: Prisma.PhoneWhereInput | Prisma.PhoneWhereInput[]
   OR?: Prisma.PhoneWhereInput[]
   NOT?: Prisma.PhoneWhereInput | Prisma.PhoneWhereInput[]
-  phone?: Prisma.StringNullableFilter<"Phone"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Phone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Phone"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "userId">
+}, "id" | "phone" | "userId">
 
 export type PhoneOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -273,7 +273,7 @@ export type PhoneCreateInput = {
   phone?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutDienthoaiInput
+  user: Prisma.UserCreateNestedOneWithoutPhoneInput
 }
 
 export type PhoneUncheckedCreateInput = {
@@ -288,7 +288,7 @@ export type PhoneUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutDienthoaiNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutPhoneNestedInput
 }
 
 export type PhoneUncheckedUpdateInput = {
@@ -368,18 +368,6 @@ export type PhoneNullableScalarRelationFilter = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type PhoneCreateNestedOneWithoutUserInput = {

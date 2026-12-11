@@ -11,4 +11,8 @@ router.post('/', userController.create);
 router.patch('/:id/status', userController.updateStatus);
 router.patch('/:id', userController.update);
 router.delete('/:id', userController.delete);
+
+router.get('/:id/courses', userController.getCourses);
+router.post('/:id/courses', userController.addCourses);
+router.put('/:id/courses', userController.updateCourses);
 export default router;

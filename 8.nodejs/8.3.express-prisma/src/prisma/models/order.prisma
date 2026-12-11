@@ -1,0 +1,8 @@
+model Order {
+    id        Int      @id @default(autoincrement())
+    quantity  Int
+    createdAt DateTime @default(now()) @db.Timestamp()
+    updatedAt DateTime @default(now()) @updatedAt @db.Timestamp()
+
+    @@map("orders")
+}
