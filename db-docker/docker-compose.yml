@@ -10,5 +10,14 @@ services:
     volumes:
       - mysql_db_data:/var/lib/mysql
 
+  redis:
+    image: redis
+    restart: on-failure
+    ports:
+      - 6380:6379
+    volumes:
+      - redis_db_data:/data
+
 volumes:
   mysql_db_data:
+  redis_db_data:
