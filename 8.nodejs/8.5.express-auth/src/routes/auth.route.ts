@@ -1,0 +1,12 @@
+import Express from "express";
+import { authController } from "../controllers/auth.controller.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { loginSchema, refreshTokenSchema } from "../validators/auth.validator.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+const router = Express.Router();
+router.post('/login', validate(loginSchema), authController.login);
+router.get('/profile', authMiddleware, authController.profile);
+router.post('/logout', authMiddleware, authController.logout);
+router.post('/refresh-token', validate(refreshTokenSchema), authController.refreshToken);
+router.post('/revoked-token', authMiddleware, authController.revokedToken);
+export default router;
