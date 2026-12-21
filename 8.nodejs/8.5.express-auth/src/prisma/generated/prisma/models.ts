@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Course.js'
+export type * from './models/LoginDevice.js'
 export type * from './models/Order.js'
 export type * from './models/Phone.js'
 export type * from './models/Post.js'

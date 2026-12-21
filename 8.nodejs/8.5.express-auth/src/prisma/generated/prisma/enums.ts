@@ -9,6 +9,14 @@
 * 🟢 You can import this file directly.
 */
 
+export const LoginStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type LoginStatus = (typeof LoginStatus)[keyof typeof LoginStatus]
+
+
 export const UserStatus = {
   INACTIVE: 'INACTIVE',
   ACTIVE: 'ACTIVE',

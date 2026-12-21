@@ -6,9 +6,11 @@ import { decodedToken, generateToken, verifyRefreshToken } from "../libs/auth.js
 import { verifyPassword } from "../libs/bcrypt.js";
 import { redisClient } from "../libs/ioredis.js";
 import { prisma } from "../libs/prisma.js"
+import { deviceService } from "./device.service.js";
+import { Request } from "express";
 
 export const authService = {
-    async login(email: string, password: string) {
+    async login(email: string, password: string, req: Request) {
         //Check email xem tồn tại hay không?
         const user = await prisma.user.findUnique({
             where: { email }
@@ -26,11 +28,22 @@ export const authService = {
         const grandId = crypto.randomUUID();
         const token = generateToken({ userId: user.id, grandId });
 
+        const accessTokenDecoded = decodedToken(token.accessToken) as JwtPayload;
+        await prisma.loginDevice.create({
+            data: {
+                jti: accessTokenDecoded.jti as string,
+                grandId: grandId,
+                ipAddress: deviceService.getIp(req) as string,
+                browser: deviceService.getBrowserName(req.headers["user-agent"]!) as string,
+                osName: deviceService.getOsName(req.headers["user-agent"]!) as string
+            }
+        })
+
         //Lưu refresh token JTI vào blacklist
         const refreshTokenDecoded = decodedToken(token.refreshToken) as JwtPayload;
         const refreshTokenTtl = Math.ceil(refreshTokenDecoded.exp! - Date.now() / 1000);
         await redisClient.setex(`refreshToken:${user.id}:${refreshTokenDecoded.jti}`, refreshTokenTtl, 'true');
-        await redisClient.setex(`grand:${grandId}`, refreshTokenTtl, 'true');
+        await redisClient.setex(`grand:${user.id}:${grandId}`, refreshTokenTtl, 'true');
         return token;
     },
 
@@ -47,7 +60,7 @@ export const authService = {
         return data;
     },
 
-    async logout(jti: string, exp: number, grandId: string) {
+    async logout(userId: number, jti: string, exp: number, grandId: string) {
         //Thêm jti vào blacklist
         // - key: blacklist:{jti}
         // - ttl: Tính thời gian của token để redis tự dọn dẹp khi token hết hạn
@@ -56,8 +69,8 @@ export const authService = {
         await redisClient.setex(key, ttl, 'true');
 
         //Thu hồi theo cặp
-        //Đổi value của key grand thành revoked
-        await redisClient.set(`grand:${grandId}`, 'revoked', 'KEEPTTL');
+        //Xóa grand
+        await redisClient.del(`grand:${userId}:${grandId}`);
     },
 
     async refreshToken(token: string) {
@@ -68,29 +81,47 @@ export const authService = {
 
         //Kiểm tra xem token có nằm trên redis hay không?
 
-        const existing = await redisClient.getdel(`refreshToken:${decoded.jti}`);
-        const grand = await redisClient.getdel(`grand:${decoded.grandId}`);
+        const existing = await redisClient.getdel(`refreshToken:${decoded.userId}:${decoded.jti}`);
+        const grand = await redisClient.get(`grand:${decoded.userId}:${decoded.grandId}`);
 
-        if (!existing || grand === 'revoked') {
+        if (!existing || !grand) {
             throw new UnauthorizeException("Refresh token invalid");
         }
 
         //Tạo token mới
-        const newToken = generateToken({ userId: decoded.userId });
+        const newToken = generateToken({ userId: decoded.userId, grandId: decoded.grandId });
+
+        //Check xem có request logout xen ngang không?
+        // - Nếu còn grand -> Xuống bước dưới
+        // - Nếu không còn grand -> Ném lỗi
 
         //Thêm jti của token vào redis
         const refreshTokenDecoded = decodedToken(newToken.refreshToken) as JwtPayload;
         const refreshTokenTtl = Math.ceil(refreshTokenDecoded.exp! - Date.now() / 1000);
+
+        // await redisClient.del(`refreshToken:${decoded.userId}:${decoded.jti}`); //Xóa refresh token cũ
+
         await redisClient.setex(`refreshToken:${decoded.userId}:${refreshTokenDecoded.jti}`, refreshTokenTtl, 'true');
-        await redisClient.setex(`grand:${decoded.grandId}`, refreshTokenTtl, 'true');
+        await redisClient.expire(`grand:${decoded.userId}:${decoded.grandId}`, refreshTokenTtl); //Cập nhật lại ttl theo token mới
 
         return newToken;
     },
 
     async revokedToken(userId: number) {
-        const keys = await redisClient.keys(`refreshToken:${userId}:*`);
-        await redisClient.unlink(...keys);
-    }
+        const [refreshTokenKeys, grandKeys] = await Promise.all([
+            redisClient.keys(`refreshToken:${userId}:*`),
+            redisClient.keys(`grand:${userId}:*`)
+        ]);
+        await Promise.all([
+            redisClient.unlink(...refreshTokenKeys),
+            redisClient.unlink(...grandKeys)
+        ]);
+    },
+    // async updateGrandMany(keys: string[]) {
+    //     for (const key of keys) {
+    //         await redisClient.de(key, 'revoked', 'KEEPTTL');
+    //     }
+    // }
 }
 
 //Race Condition
@@ -98,3 +129,9 @@ export const authService = {
 // - Dùng getdel để lấy dữ liệu từ redis về backend, sau đó xóa luôn trên redis
 // - Rủi ro: Nếu quá trình refresh token thất bại -> Đăng nhập lại
 // - Nên bổ sung cơ chế phục hồi nếu refresh token thất bại -> add lại jti cũ
+
+//Vấn đề (Race condition)
+
+//Đang refresh
+// - Request logout từ trình duyệt gửi lên -> Thêm blacklist, xóa grand
+// - 1 lúc sau, refresh xong -> Token không sử dụng được

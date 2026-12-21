@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type Course = Prisma.CourseModel
 /**
+ * Model LoginDevice
+ * 
+ */
+export type LoginDevice = Prisma.LoginDeviceModel
+/**
  * Model Order
  * 
  */

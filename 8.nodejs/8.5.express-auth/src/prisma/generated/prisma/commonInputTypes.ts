@@ -114,6 +114,13 @@ export type StringNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringNullableFilter<$PrismaModel> | string | null
 }
 
+export type EnumLoginStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoginStatus | Prisma.EnumLoginStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoginStatus[]
+  notIn?: $Enums.LoginStatus[]
+  not?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel> | $Enums.LoginStatus
+}
+
 export type SortOrderInput = {
   sort: Prisma.SortOrder
   nulls?: Prisma.NullsOrder
@@ -135,6 +142,16 @@ export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedStringNullableFilter<$PrismaModel>
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
+}
+
+export type EnumLoginStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoginStatus | Prisma.EnumLoginStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoginStatus[]
+  notIn?: $Enums.LoginStatus[]
+  not?: Prisma.NestedEnumLoginStatusWithAggregatesFilter<$PrismaModel> | $Enums.LoginStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel>
 }
 
 export type EnumUserStatusFilter<$PrismaModel = never> = {
@@ -265,6 +282,13 @@ export type NestedStringNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringNullableFilter<$PrismaModel> | string | null
 }
 
+export type NestedEnumLoginStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoginStatus | Prisma.EnumLoginStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoginStatus[]
+  notIn?: $Enums.LoginStatus[]
+  not?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel> | $Enums.LoginStatus
+}
+
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | null
@@ -292,6 +316,16 @@ export type NestedIntNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
   gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumLoginStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LoginStatus | Prisma.EnumLoginStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LoginStatus[]
+  notIn?: $Enums.LoginStatus[]
+  not?: Prisma.NestedEnumLoginStatusWithAggregatesFilter<$PrismaModel> | $Enums.LoginStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLoginStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumUserStatusFilter<$PrismaModel = never> = {

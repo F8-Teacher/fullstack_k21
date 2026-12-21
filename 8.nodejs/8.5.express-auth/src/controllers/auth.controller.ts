@@ -4,7 +4,7 @@ import { authService } from "../services/auth.service.js";
 export const authController = {
     async login(req: Request, res: Response) {
         const { email, password } = req.body;
-        const data = await authService.login(email, password);
+        const data = await authService.login(email, password, req);
         return res.json({
             data,
             success: true
@@ -22,7 +22,8 @@ export const authController = {
 
     async logout(req: Request, res: Response) {
         const token = req.token;
-        await authService.logout(token!.jti, token!.exp, token!.grandId);
+        const user = req.user;
+        await authService.logout(user!.id, token!.jti, token!.exp, token!.grandId);
         return res.json({
             success: true,
             message: "Logout success"

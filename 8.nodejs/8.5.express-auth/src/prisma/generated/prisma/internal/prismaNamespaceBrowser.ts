@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Course: 'Course',
+  LoginDevice: 'LoginDevice',
   Order: 'Order',
   Phone: 'Phone',
   Post: 'Post',
@@ -85,6 +86,21 @@ export const CourseScalarFieldEnum = {
 } as const
 
 export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
+
+
+export const LoginDeviceScalarFieldEnum = {
+  id: 'id',
+  ipAddress: 'ipAddress',
+  browser: 'browser',
+  osName: 'osName',
+  jti: 'jti',
+  grandId: 'grandId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LoginDeviceScalarFieldEnum = (typeof LoginDeviceScalarFieldEnum)[keyof typeof LoginDeviceScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
@@ -176,6 +192,17 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const LoginDeviceOrderByRelevanceFieldEnum = {
+  ipAddress: 'ipAddress',
+  browser: 'browser',
+  osName: 'osName',
+  jti: 'jti',
+  grandId: 'grandId'
+} as const
+
+export type LoginDeviceOrderByRelevanceFieldEnum = (typeof LoginDeviceOrderByRelevanceFieldEnum)[keyof typeof LoginDeviceOrderByRelevanceFieldEnum]
 
 
 export const PhoneOrderByRelevanceFieldEnum = {

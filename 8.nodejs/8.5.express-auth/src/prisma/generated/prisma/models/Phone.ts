@@ -366,10 +366,6 @@ export type PhoneNullableScalarRelationFilter = {
   isNot?: Prisma.PhoneWhereInput | null
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type PhoneCreateNestedOneWithoutUserInput = {
   create?: Prisma.XOR<Prisma.PhoneCreateWithoutUserInput, Prisma.PhoneUncheckedCreateWithoutUserInput>
   connectOrCreate?: Prisma.PhoneCreateOrConnectWithoutUserInput

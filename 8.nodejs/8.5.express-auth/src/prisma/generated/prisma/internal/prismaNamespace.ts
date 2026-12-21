@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Course: 'Course',
+  LoginDevice: 'LoginDevice',
   Order: 'Order',
   Phone: 'Phone',
   Post: 'Post',
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "course" | "order" | "phone" | "post" | "product" | "userCourse" | "user"
+    modelProps: "course" | "loginDevice" | "order" | "phone" | "post" | "product" | "userCourse" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -486,6 +487,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CourseCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CourseCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginDevice: {
+      payload: Prisma.$LoginDevicePayload<ExtArgs>
+      fields: Prisma.LoginDeviceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginDeviceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginDeviceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        findFirst: {
+          args: Prisma.LoginDeviceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginDeviceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        findMany: {
+          args: Prisma.LoginDeviceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>[]
+        }
+        create: {
+          args: Prisma.LoginDeviceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        createMany: {
+          args: Prisma.LoginDeviceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LoginDeviceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        update: {
+          args: Prisma.LoginDeviceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginDeviceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginDeviceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LoginDeviceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginDevicePayload>
+        }
+        aggregate: {
+          args: Prisma.LoginDeviceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginDevice>
+        }
+        groupBy: {
+          args: Prisma.LoginDeviceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginDeviceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginDeviceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginDeviceCountAggregateOutputType> | number
         }
       }
     }
@@ -935,6 +1002,21 @@ export const CourseScalarFieldEnum = {
 export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
 
 
+export const LoginDeviceScalarFieldEnum = {
+  id: 'id',
+  ipAddress: 'ipAddress',
+  browser: 'browser',
+  osName: 'osName',
+  jti: 'jti',
+  grandId: 'grandId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LoginDeviceScalarFieldEnum = (typeof LoginDeviceScalarFieldEnum)[keyof typeof LoginDeviceScalarFieldEnum]
+
+
 export const OrderScalarFieldEnum = {
   id: 'id',
   quantity: 'quantity',
@@ -1026,6 +1108,17 @@ export const NullsOrder = {
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
+export const LoginDeviceOrderByRelevanceFieldEnum = {
+  ipAddress: 'ipAddress',
+  browser: 'browser',
+  osName: 'osName',
+  jti: 'jti',
+  grandId: 'grandId'
+} as const
+
+export type LoginDeviceOrderByRelevanceFieldEnum = (typeof LoginDeviceOrderByRelevanceFieldEnum)[keyof typeof LoginDeviceOrderByRelevanceFieldEnum]
+
+
 export const PhoneOrderByRelevanceFieldEnum = {
   phone: 'phone'
 } as const
@@ -1081,6 +1174,13 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
+
+/**
+ * Reference to a field of type 'LoginStatus'
+ */
+export type EnumLoginStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoginStatus'>
     
 
 
@@ -1249,6 +1349,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   course?: Prisma.CourseOmit
+  loginDevice?: Prisma.LoginDeviceOmit
   order?: Prisma.OrderOmit
   phone?: Prisma.PhoneOmit
   post?: Prisma.PostOmit

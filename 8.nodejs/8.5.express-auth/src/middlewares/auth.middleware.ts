@@ -15,7 +15,9 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
     }
 
     //Check blacklist
-    if (await redisClient.exists(`blacklist:${decoded.jti}`)) {
+    // console.log(decoded.grandId);
+
+    if (await redisClient.exists(`blacklist:${decoded.jti}`) || !(await redisClient.exists(`grand:${decoded.userId}:${decoded.grandId}`))) {
         throw new UnauthorizeException('Token invalid');
     }
 
