@@ -10,7 +10,8 @@
     "start": "node dist/app",
     "lint": "eslint ./src/**/*.ts",
     "db": "npx prisma db push && npx prisma generate",
-    "worker": "tsx watch src/workers/index.worker.ts"
+    "worker": "tsx watch src/workers/index.worker.ts",
+    "scheduler": "tsx watch src/schedulers/index.scheduler.ts"
   },
   "keywords": [],
   "author": "",
