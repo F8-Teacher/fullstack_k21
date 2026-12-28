@@ -1,0 +1,10 @@
+model Course {
+    id          Int          @id @default(autoincrement())
+    name        String       @db.VarChar(200)
+    price       Int          @default(0)
+    createdAt   DateTime     @default(now()) @db.Timestamp()
+    updatedAt   DateTime     @default(now()) @updatedAt @db.Timestamp()
+    userCourses UserCourse[]
+
+    @@map("courses")
+}
